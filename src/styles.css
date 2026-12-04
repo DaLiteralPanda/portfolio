@@ -1,0 +1,277 @@
+:root {
+  --bg: #000;
+  /* one neutral grey family */
+  --fg: #ededed;
+  --text: #bdbdbd;
+  --mute: #808080;
+  --line: #1f1f1f;
+  --line-2: #333;
+  --sans: 'Inter Tight', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --pad: clamp(18px, 3.2vw, 48px);
+  --small: 14px;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--bg); scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+ul, ol { list-style: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+::selection { background: var(--fg); color: var(--bg); }
+
+/* monospace is reserved for data: values, units, axes */
+.mono { font-family: var(--mono); letter-spacing: 0; }
+
+/* external/text links: a quiet underline on hover */
+.link { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.22em; text-decoration-thickness: 1px; transition: text-decoration-color .2s; }
+.link:hover { text-decoration-color: currentColor; }
+
+/* visible keyboard focus everywhere */
+a:focus-visible, button:focus-visible { outline: 1px solid var(--fg); outline-offset: 4px; border-radius: 1px; }
+
+/* ---------- hero ---------- */
+.hero {
+  position: relative;
+  isolation: isolate;
+  touch-action: pan-y;
+  --p: 0;
+}
+.hero--tall { height: 172svh; } /* pinned for 72svh: sink, then the dive crossfades in */
+.hero__sticky {
+  position: sticky; top: 0;
+  height: 100svh; min-height: 560px;
+  overflow: hidden;
+}
+.hero__stage { position: absolute; inset: 0; z-index: 0; }
+.hero__stage canvas { display: block; opacity: 0; transition: opacity 0.35s ease; }
+.hero__stage .is-ready canvas, .hero__stage canvas.is-ready { opacity: 1; }
+.hero__fallback {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(circle, rgba(255,255,255,.55) 0.8px, transparent 1.2px);
+  background-size: 9px 9px;
+  mask-image: radial-gradient(ellipse 70% 45% at 60% 62%, #000 20%, transparent 75%);
+  transform: perspective(700px) rotateX(58deg) scale(1.6);
+  transform-origin: 50% 80%;
+}
+
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 40; /* pinned for the whole page */
+  display: flex; gap: 24px; align-items: center;
+  padding: var(--pad);
+  font-size: var(--small);
+  pointer-events: none; /* only the links take clicks; the strip doesn't block the scene */
+}
+.topbar::before { /* a faint fade behind it, for legibility over the dots */
+  content: ''; position: absolute; inset: 0 0 auto 0; z-index: -1;
+  /* near-solid black behind the link row, then a soft fade, so text scrolling up never collides with it */
+  height: calc(var(--pad) * 2 + 1.2em + 50px);
+  background: linear-gradient(#000 0, #000 calc(100% - 52px), rgba(0, 0, 0, 0.85) calc(100% - 38px), rgba(0, 0, 0, 0.35) calc(100% - 18px), rgba(0, 0, 0, 0) 100%);
+  pointer-events: none;
+}
+.topbar__spacer { flex: 1; }
+.topbar a { color: var(--text); pointer-events: auto; }
+#skills { scroll-margin-top: 12vh; } /* clear of the pinned nav */
+
+.hero__name {
+  position: absolute; z-index: 2;
+  left: calc(var(--pad) - 0.06em); bottom: calc(var(--pad) + 0.6em);
+  display: flex; flex-direction: column;
+  font-weight: 500;
+  font-size: clamp(64px, 15vw, 260px);
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  color: #fff;
+  mix-blend-mode: difference;
+  opacity: calc(1 - var(--p) * 0.9);
+  pointer-events: none;
+  user-select: none;
+}
+.hero__scroll {
+  position: absolute; z-index: 2; right: var(--pad); bottom: var(--pad);
+  font-size: var(--small); color: var(--mute); transition: color .2s;
+}
+.hero__scroll:hover { color: var(--fg); }
+
+/* page content always paints above the hero's (fixed) canvas */
+main, .footer { position: relative; z-index: 1; }
+
+/* ---------- sections ---------- */
+.section { padding: clamp(96px, 12vw, 180px) var(--pad) 0; }
+.section__head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 24px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px; margin-bottom: clamp(8px, 2vw, 24px);
+}
+.section__head h2 {
+  font-weight: 500; font-size: clamp(48px, 9vw, 140px);
+  line-height: .85; letter-spacing: -0.05em;
+}
+.section__head a { font-size: var(--small); color: var(--text); }
+.section__head a:hover { color: var(--fg); }
+
+.project {
+  padding: clamp(40px, 5vw, 72px) 0 clamp(56px, 7vw, 96px);
+  border-bottom: 1px solid var(--line);
+}
+.project h3 {
+  font-weight: 500; font-size: clamp(26px, 3.2vw, 44px);
+  line-height: 1.08; letter-spacing: -0.03em; max-width: 22ch;
+}
+.project__stack { margin-top: 12px; font-size: var(--small); color: var(--mute); max-width: 65ch; }
+.project__text { margin-top: 28px; max-width: 65ch; color: var(--text); line-height: 1.65; }
+.project__text p + p { margin-top: 14px; }
+
+.stats {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+  background: var(--line); border: 1px solid var(--line);
+  margin-top: 32px; max-width: 760px;
+}
+.stats div { background: var(--bg); padding: 14px 16px; }
+.stats dt { font-size: 13px; color: var(--mute); }
+.stats dd { font-size: clamp(18px, 2vw, 24px); color: var(--fg); margin-top: 2px; }
+
+/* ---------- visuals ---------- */
+.viz-pair { display: grid; grid-template-columns: 1.6fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 40px; }
+.viz-pair .viz { background: var(--bg); border: 0; margin: 0; }
+.viz { border: 1px solid var(--line); padding: 18px; margin-top: 40px; }
+.viz__head { display: flex; justify-content: space-between; gap: 16px; font-size: 13px; color: var(--mute); margin-bottom: 12px; }
+.viz__head .mono { font-size: 12px; }
+.viz svg { width: 100%; height: auto; display: block; overflow: visible; }
+.viz .grid { stroke: var(--line); stroke-width: 1; }
+.viz .axis { fill: var(--mute); font-family: var(--mono); font-size: 11px; }
+.viz .lbl { fill: var(--fg); font-family: var(--sans); font-size: 16px; font-weight: 500; }
+.cap { font-size: 13px; color: var(--mute); }
+
+/* 2D fallback charts are drawn static: the hero load-in is the only orchestrated motion */
+.viz--auc .trace { fill: none; stroke: var(--fg); stroke-width: 1.5; }
+.viz--auc .drop { stroke: var(--line-2); stroke-dasharray: 2 4; }
+.viz--auc circle { fill: var(--bg); stroke: var(--fg); stroke-width: 1.5; }
+.auc-legend { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 10px; }
+.auc-legend .big { font-size: clamp(22px, 3vw, 36px); line-height: 1; }
+.auc-legend .cap { margin-top: 6px; }
+
+.viz--bars { display: flex; flex-direction: column; }
+.bar { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin-top: 18px; }
+.bar .cap { grid-column: 1 / -1; }
+.bar__track { height: 6px; background: var(--line); position: relative; align-self: center; }
+.bar__fill { position: absolute; inset: 0; background: var(--fg); transform-origin: left; transform: scaleX(var(--v)); }
+.bar__num { font-size: 18px; min-width: 4ch; text-align: right; line-height: 1; }
+
+.viz--merge .box { fill: none; stroke: var(--line-2); }
+.viz--merge .wire { fill: none; stroke: var(--line-2); }
+.viz--merge .pulse { fill: var(--fg); }
+.viz--merge .rank { fill: #161616; }
+.viz--merge .rank.top { fill: var(--fg); }
+.viz--merge .rank.top + text { fill: var(--bg); }
+.viz--merge svg { max-width: 760px; }
+
+.pipeline { display: flex; flex-wrap: wrap; margin-top: 24px; font-size: var(--small); }
+.pipeline li { border: 1px solid var(--line-2); padding: 8px 12px; color: var(--text); position: relative; margin-right: 26px; margin-bottom: 8px; }
+.pipeline li:not(:last-child)::after { content: '→'; position: absolute; right: -19px; color: var(--mute); }
+
+/* 3D project pieces: one shared, click-through canvas draws into each stage box */
+.pieces-canvas { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+.viz--3d { position: relative; }
+.viz3d-stage { position: relative; overflow: hidden; cursor: crosshair; }
+.piece-label {
+  position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: none;
+  font-family: var(--mono); font-size: 10.5px; color: #a3a3a3; opacity: 0;
+  translate: -50% -50%;
+  z-index: 2;
+}
+
+/* ---------- skills ---------- */
+.skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(24px, 4vw, 64px); padding-top: clamp(24px, 3vw, 40px); }
+.label { font-size: 13px; font-weight: 400; color: var(--mute); margin-bottom: 12px; }
+.skill-list li { color: var(--fg); line-height: 1.8; }
+.tinker li { color: var(--text); max-width: 40ch; }
+.tinker li + li { margin-top: 10px; }
+
+/* ---------- footer ---------- */
+.footer { padding: clamp(120px, 14vw, 200px) var(--pad) var(--pad); }
+.footer__base {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 24px; flex-wrap: wrap;
+  font-size: var(--small); color: var(--mute);
+  padding-top: 16px; border-top: 1px solid var(--line);
+}
+.footer__links { display: flex; gap: 24px; }
+.footer__links a { color: var(--text); }
+.footer__links a:hover { color: var(--fg); }
+
+/* ---------- underwater dive ---------- */
+.dive { position: relative; }
+/* start the water under the hero's last strip so there is no empty band at the hand-off */
+.main--dive { margin-top: -115svh; } /* dive stage pins over the hero's last 15svh for the crossfade */
+.dive__stage {
+  position: sticky; top: 0; z-index: 0;
+  height: 100svh; margin-bottom: -100svh;
+  overflow: hidden; pointer-events: none;
+}
+.dive__stage canvas { display: block; }
+.dive__depth {
+  position: absolute; right: var(--pad); bottom: var(--pad);
+  font-size: 12px; color: var(--mute); pointer-events: none;
+}
+.dive__content { position: relative; z-index: 1; pointer-events: none; }
+.dive__content a, .dive__box { pointer-events: auto; }
+.section--dive { padding-top: 100svh; } /* heading rises while the crossfade finishes */
+.section--dive .section__head { border-bottom: 0; max-width: 46vw; }
+.dive__panel { padding: 9svh 0; }
+.dive__box {
+  max-width: min(600px, 46vw);
+  background: rgba(0, 0, 0, 0.62);
+  box-shadow: 0 0 48px 36px rgba(0, 0, 0, 0.62);
+  border-radius: 2px;
+}
+.project--dive { padding: 0; border-bottom: 0; }
+.project--dive .viz { margin-top: 28px; }
+.dive__box:has(.project--split) { max-width: min(1240px, calc(100vw - 2 * var(--pad))); }
+.project--split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); column-gap: 56px; align-items: start; }
+.project--split > :not(.project__side) { grid-column: 1; }
+.project--split > .project__side { grid-column: 2; grid-row: 1 / span 3; }
+.project__side .stats { margin-top: 0; }
+.dive__floor { display: flex; flex-direction: column; padding-top: 8svh; } /* the last screen: skills over the reef, footer at its bottom edge */
+.dive__floor .section { padding-top: 0; }
+.section--dive.dive__box { margin-left: var(--pad); padding: 0; max-width: min(900px, 80vw); }
+.footer--dive { margin-top: auto; padding-top: 24px; }
+.footer--dive .footer__base { background: rgba(0, 0, 0, 0.7); pointer-events: auto; }
+@media (max-width: 760px) {
+  .section--dive { padding-top: 100svh; }
+  .dive__panel { padding: 8svh 0; }
+  .dive__box, .section--dive .section__head { max-width: none; }
+  .project--split { display: block; }
+  .project__side { margin-top: 28px; }
+  .dive__box { background: rgba(0, 0, 0, 0.72); box-shadow: 0 0 32px 24px rgba(0, 0, 0, 0.72); }
+  .section--dive.dive__box { max-width: none; margin-left: 0; }
+}
+
+/* ---------- responsive ---------- */
+/* 16:10 and narrower: lift the name like the narrow layout does, so the near shore band passes under it */
+@media (max-aspect-ratio: 16/10) {
+  .hero__name { bottom: calc(var(--pad) + 1.2em); }
+}
+@media (max-width: 860px) {
+  .viz-pair { grid-template-columns: 1fr; }
+  .skills { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .topbar { gap: 16px; }
+  .hero__name { bottom: calc(var(--pad) + 1.2em); }
+}
+@media (max-width: 480px) {
+  .topbar a[href="#skills"] { display: none; }
+  body { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

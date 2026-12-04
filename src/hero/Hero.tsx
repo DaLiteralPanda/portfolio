@@ -1,0 +1,116 @@
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
+import { LINKS } from '../content'
+import { hasWebGL, useReducedMotion } from '../lib/hooks'
+import { heroScroll, pointer } from '../lib/pointer'
+import CanvasBoundary from './CanvasBoundary'
+import BottleLabel from './BottleLabel'
+import { RESUME_URL } from './ResumeDownload'
+
+const HeroCanvas = lazy(() => import('./HeroCanvas'))
+
+export default function Hero() {
+  const ref = useRef<HTMLElement>(null)
+  const stickyRef = useRef<HTMLDivElement>(null)
+  const [visible, setVisible] = useState(true)
+  const [gl] = useState(hasWebGL)
+  const still = useReducedMotion()
+  // A tall hero so scrolling drives the camera dive before the projects.
+  const tall = gl && !still
+
+  // Pointer → NDC of the sticky viewport, read by the render loops without smoothing.
+  useEffect(() => {
+    const el = stickyRef.current!
+    const move = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect()
+      pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1
+      pointer.y = -(((e.clientY - r.top) / r.height) * 2 - 1)
+      pointer.inside = e.clientY >= r.top && e.clientY <= r.bottom && e.clientX >= r.left && e.clientX <= r.right
+    }
+    const down = (e: PointerEvent) => {
+      move(e)
+      if (pointer.inside) {
+        pointer.down = true
+        pointer.presses++
+      }
+    }
+    const up = () => (pointer.down = false)
+    const leave = () => (pointer.inside = false)
+    window.addEventListener('pointermove', move, { passive: true })
+    window.addEventListener('pointerdown', down)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
+    document.documentElement.addEventListener('pointerleave', leave)
+    return () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerdown', down)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+      document.documentElement.removeEventListener('pointerleave', leave)
+    }
+  }, [])
+
+  // Stop rendering when the hero is off screen.
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0 })
+    io.observe(ref.current!)
+    return () => io.disconnect()
+  }, [])
+
+  // Scroll progress through the hero (drives the camera dive).
+  useEffect(() => {
+    const el = ref.current!
+    const on = () => {
+      const r = el.getBoundingClientRect()
+      const range = Math.max(1, r.height - window.innerHeight)
+      const p = Math.min(1, Math.max(0, -r.top / range))
+      heroScroll.progress = tall ? p : 0
+      el.style.setProperty('--p', String(heroScroll.progress))
+    }
+    on()
+    window.addEventListener('scroll', on, { passive: true })
+    window.addEventListener('resize', on)
+    return () => {
+      window.removeEventListener('scroll', on)
+      window.removeEventListener('resize', on)
+    }
+  }, [tall])
+
+  return (
+    <>
+      {/* pinned for the whole page; outside the hero's stacking context so it stays above everything */}
+      <nav className="topbar">
+        <a href="#projects">Projects</a>
+        <a href="#skills">Skills</a>
+        <span className="topbar__spacer" />
+        <a className="link" href={LINKS.github} target="_blank" rel="noreferrer">GitHub</a>
+        <a className="link" href={LINKS.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+        <a className="link" href={RESUME_URL} download>Resume</a>
+      </nav>
+    <header ref={ref} className={`hero${tall ? ' hero--tall' : ''}`}>
+      <div ref={stickyRef} className="hero__sticky">
+        <div className="hero__stage" aria-hidden="true">
+          {gl ? (
+            <CanvasBoundary fallback={<div className="hero__fallback" />}>
+              <Suspense fallback={null}>
+                <HeroCanvas visible={visible} still={still} />
+              </Suspense>
+            </CanvasBoundary>
+          ) : (
+            <div className="hero__fallback" />
+          )}
+        </div>
+
+        <h1 className="hero__name">
+          <span>rishit</span>
+          <span>bhansali</span>
+        </h1>
+
+        <a className="hero__scroll" href="#projects">Scroll</a>
+
+        {gl && <BottleLabel />}
+
+      </div>
+    </header>
+    </>
+  )
+}

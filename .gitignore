@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env.local
+.env.*.local
+.claude/settings.local.json
+*.log
+.DS_Store
+Thumbs.db
+
+# local AI-assistant notes, kept out of the public repo
+CLAUDE.md
+.claude/
