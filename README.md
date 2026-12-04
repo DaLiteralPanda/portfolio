@@ -2,7 +2,7 @@
 
 My portfolio site. A beach drawn entirely in white dots on black dives into an underwater scene, where the projects are.
 
-**Live:** https://daliteralpanda.github.io
+**Live:** https://daliteralpanda.github.io/portfolio/
 
 ![The beach hero: a dot-cloud sunset, umbrella and message-in-a-bottle](public/og.jpg)
 
