@@ -19,10 +19,17 @@ React 19 · TypeScript · Vite · three.js · @react-three/fiber · GLSL
 
 ## Run it
 ```bash
+git clone https://github.com/DaLiteralPanda/portfolio.git
+cd portfolio
+git switch dev
 npm install
 npm run dev     # http://localhost:5173
 npm run build   # type-check and production build into dist/
 ```
+
+## Branches and deploys
+- `dev`: day-to-day work.
+- `main`: production. Every push to `main` builds the site and deploys it to GitHub Pages through `.github/workflows/deploy.yml`.
 
 ## Layout
 - `src/hero/`: the beach (ocean, sun, props, bottle simulation, nav)

@@ -8,7 +8,7 @@ A single-page portfolio. A dot-cloud beach hero dives into an underwater scroll 
 - Run `npm run dev` for the dev server (http://localhost:5173, config `dev` in `.claude/launch.json`).
 - Run `npm run build` to type-check (`tsc --noEmit`) and build. It must pass before any change counts as done.
 - The GitHub repo `DaLiteralPanda/portfolio` is the primary copy, and this folder is only a working copy. Work on `dev`: pull first, then commit and push finished work there. `main` is production, and a push to it deploys the live site. Merge `dev` into `main` only when Rishit asks. Commit only your own files (`git add <paths>`), under Rishit's name. Never add Claude co-author or attribution lines to commits or PRs. `CLAUDE.md` and `.claude/launch.json` are committed, so a fresh clone has everything (`.claude/settings.local.json` stays ignored).
-- Deploying: GitHub Pages via `.github/workflows/deploy.yml` (repo `DaLiteralPanda/portfolio`, served under `/portfolio/`: the build `base` in `vite.config.ts`, so public-file URLs must use `import.meta.env.BASE_URL`). See `DEPLOY.md`. The project code links live in `REPOS` in `src/content.ts`. The link-preview tags in `index.html` use `VITE_SITE_URL`, set in `.env.production` (`.env` holds the dev value). The preview image is `public/og.jpg`.
+- Deploying: GitHub Pages via `.github/workflows/deploy.yml` (repo `DaLiteralPanda/portfolio`, served under `/portfolio/`: the build `base` in `vite.config.ts`, so public-file URLs must use `import.meta.env.BASE_URL`). The project code links live in `REPOS` in `src/content.ts`. The link-preview tags in `index.html` use `VITE_SITE_URL`, set in `.env.production` (`.env` holds the dev value). The preview image is `public/og.jpg`.
 
 ## Layout
 - `src/App.tsx`: renders the Hero, then the Dive with the sections inside. Without WebGL, or with reduced motion on, it shows a static layout instead.
@@ -44,3 +44,6 @@ A single-page portfolio. A dot-cloud beach hero dives into an underwater scroll 
 - The browser pane renders WebGL at a few fps, and the load-in takes about 60–90 s. Judge stills there, and trust Rishit's eyes for motion.
 - Vite HMR sometimes serves a stale module and blanks the page. Restart the dev server when that happens.
 - Two builder sessions split the work. One owns `src/hero/*`, the other owns `src/dive/*` and `src/sections/*`. Keep edits to shared files (`App.tsx`, `styles.css`) minimal.
+- Resume: replace `public/resume.pdf` and keep the name. Pages caches files for about 10 minutes, so a new resume can take a few minutes to show up after deploying.
+- Custom domain (not set up yet): add it in the repo's Settings → Pages, add `public/CNAME` containing the domain, set `base` in `vite.config.ts` to `'/'`, and update `VITE_SITE_URL` in `.env.production` and the live link in the README.
+- Repo files must not mention local paths or machine details. The site lives entirely in the repo.
