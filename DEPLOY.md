@@ -9,6 +9,16 @@ The site is hosted on GitHub Pages at https://daliteralpanda.github.io/portfolio
 4. Open the **Actions** tab. If the first run failed because Pages wasn't turned on yet, choose **Re-run all jobs**. The site is live a minute or two after it goes green.
 5. To test the production build locally: `npm run build`, then `npm run preview`, and open http://localhost:4173/portfolio/.
 
+## Starting from scratch (new machine, or the folder is gone)
+```
+git clone https://github.com/DaLiteralPanda/portfolio.git panda-portifolio
+cd panda-portifolio
+git switch dev
+npm install
+npm run dev
+```
+Clone into `C:\Users\rishit\Desktop\Programming\panda-portifolio` and Claude Code's project memory reattaches on its own. Everything else, including `CLAUDE.md` and the dev-server config, is in the repo.
+
 ## Updating
 - Commit and push to `main`. The workflow redeploys on its own.
 - **Resume:** replace `public/resume.pdf` (keep the name), commit and push. Pages caches files for about 10 minutes, so the new file can take a few minutes to show up.
