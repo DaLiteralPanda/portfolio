@@ -1,4 +1,4 @@
-# rishit bhansali — portfolio
+# rishit bhansali - portfolio
 
 My portfolio site. A beach drawn entirely in white dots on black dives into an underwater scene, where the projects are.
 
