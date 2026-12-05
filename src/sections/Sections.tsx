@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { LINKS, REPOS, SKILLS, TINKERING } from '../content'
+import EmailLink from '../lib/EmailLink'
 import { AucChart, Pipeline, RecallBars, RetrievalDiagram } from './Visuals'
 import Piece3D from './Piece3D'
 
@@ -153,7 +154,7 @@ export function Footer({ dive = false }: { dive?: boolean }) {
         <nav className="footer__links" aria-label="Elsewhere">
           <a className="link" href={LINKS.github} target="_blank" rel="noreferrer">GitHub</a>
           <a className="link" href={LINKS.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
-          <a className="link" href={`mailto:${LINKS.email}`}>Email</a>
+          <EmailLink />
         </nav>
         <span>© {new Date().getFullYear()}</span>
       </div>

@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { LINKS } from '../content'
 import { hasWebGL, useReducedMotion } from '../lib/hooks'
 import { HANDOFF_EASE, heroScroll, pointer } from '../lib/pointer'
+import EmailLink from '../lib/EmailLink'
 import CanvasBoundary from './CanvasBoundary'
 import BottleLabel from './BottleLabel'
 import { bottleHit } from './bottle'
@@ -127,7 +128,7 @@ export default function Hero() {
         <span className="topbar__spacer" />
         <a className="link" href={LINKS.github} target="_blank" rel="noreferrer">GitHub</a>
         <a className="link" href={LINKS.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
-        <a className="link" href={`mailto:${LINKS.email}`}>Email</a>
+        <EmailLink />
         <a className="link" href={RESUME_URL} download>Resume</a>
       </nav>
     <header ref={ref} className={`hero${tall ? ' hero--tall' : ''}`}>

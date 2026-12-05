@@ -87,6 +87,16 @@ a:focus-visible, button:focus-visible { outline: 1px solid var(--fg); outline-of
 .topbar__spacer { flex: 1; }
 .topbar a { color: var(--text); pointer-events: auto; }
 #skills { scroll-margin-top: 12vh; } /* clear of the pinned nav */
+/* "<email> copied" notice from the Email link (src/lib/EmailLink.tsx), just under the pinned nav */
+.toast {
+  position: fixed; z-index: 41; right: var(--pad); top: calc(var(--pad) + 1.2em + 14px);
+  max-width: calc(100vw - var(--pad) * 2);
+  padding: 8px 12px; background: #000; border: 1px solid var(--line-2);
+  font-size: 12px; color: var(--fg); overflow-wrap: anywhere;
+  pointer-events: none;
+  animation: toast 2.6s ease both;
+}
+@keyframes toast { 0% { opacity: 0; transform: translateY(-4px); } 8%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 
 .hero__name {
   position: absolute; z-index: 2;
