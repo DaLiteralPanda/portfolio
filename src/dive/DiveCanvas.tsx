@@ -298,6 +298,32 @@ function Scene({ narrow }: { narrow: boolean }) {
   return <points geometry={geo} material={mat} frustumCulled={false} />
 }
 
+/**
+ * The loop only runs once the dive is near the screen, so without this its first frame (shader
+ * compile + uploading every dot) would land in the middle of the beach handoff as a visible freeze.
+ * Compile and draw one frame while the stage is still invisible, once the page is idle.
+ */
+function Warmup() {
+  const { gl, scene, camera } = useThree()
+  useEffect(() => {
+    let done = false
+    const run = () => {
+      if (done) return
+      done = true
+      gl.compile(scene, camera)
+      gl.render(scene, camera)
+    }
+    const idle = 'requestIdleCallback' in window // not in every Safari
+    const id = idle ? window.requestIdleCallback(run, { timeout: 4000 }) : window.setTimeout(run, 1500)
+    return () => {
+      done = true
+      if (idle) window.cancelIdleCallback(id)
+      else clearTimeout(id)
+    }
+  }, [gl, scene, camera])
+  return null
+}
+
 export default function DiveCanvas({ visible, narrow }: { visible: boolean; narrow: boolean }) {
   return (
     <Canvas
@@ -309,6 +335,7 @@ export default function DiveCanvas({ visible, narrow }: { visible: boolean; narr
     >
       <AdaptiveDpr />
       <Scene narrow={narrow} />
+      <Warmup />
     </Canvas>
   )
 }

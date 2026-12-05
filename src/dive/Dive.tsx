@@ -18,7 +18,8 @@ export default function Dive({ children }: { children: ReactNode }) {
   dive.narrow = narrow
 
   useEffect(() => {
-    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0 })
+    // run the loop from half a screen before it's on screen, so it's warm when it appears
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0, rootMargin: '50% 0px' })
     io.observe(ref.current!)
     return () => io.disconnect()
   }, [])

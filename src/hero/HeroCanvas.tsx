@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { useEffect, useState } from 'react'
+import { Canvas, useThree } from '@react-three/fiber'
+import AdaptiveDpr from '../lib/AdaptiveDpr'
 import Ocean from './Ocean'
 import BeachProps from './BeachProps'
 import BottleTrack from './BottleTrack'
@@ -19,30 +20,6 @@ function InvalidateOnInput() {
   return null
 }
 
-/** Adaptive resolution: step the DPR down when frames run long, back up when there's headroom. */
-function AdaptiveDpr() {
-  const setDpr = useThree((s) => s.setDpr)
-  const a = useRef({ t: 0, n: 0, dpr: Math.min(window.devicePixelRatio || 1, MAX_DPR) })
-  useFrame((_, dt) => {
-    const s = a.current
-    s.t += dt
-    s.n++
-    if (s.t < 1) return
-    const avg = s.t / s.n
-    if (avg > 1 / 45 && s.dpr > 0.75) s.dpr = Math.max(0.75, s.dpr - 0.25)
-    else if (avg < 1 / 58 && s.dpr < Math.min(window.devicePixelRatio || 1, MAX_DPR)) s.dpr = Math.min(MAX_DPR, s.dpr + 0.25)
-    else {
-      s.t = 0
-      s.n = 0
-      return
-    }
-    setDpr(s.dpr)
-    s.t = 0
-    s.n = 0
-  })
-  return null
-}
-
 export default function HeroCanvas({ visible, still }: { visible: boolean; still: boolean }) {
   const [ready, setReady] = useState(false)
   return (
@@ -56,7 +33,7 @@ export default function HeroCanvas({ visible, still }: { visible: boolean; still
         requestAnimationFrame(() => setReady(true))
       }}
     >
-      {still ? <InvalidateOnInput /> : <AdaptiveDpr />}
+      {still ? <InvalidateOnInput /> : <AdaptiveDpr max={MAX_DPR} />}
       <Ocean still={still} />
       <BeachProps still={still} />
       <BottleTrack still={still} />
