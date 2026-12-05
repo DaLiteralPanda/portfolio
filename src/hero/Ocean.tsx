@@ -564,11 +564,14 @@ export default function Ocean({ still = false }: { still?: boolean }) {
     const cam = state.camera
     cam.position.lerpVectors(POSE_A.pos, POSE_B.pos, e)
     const sink = THREE.MathUtils.smoothstep(pr, 0.5, 0.97) // last half-viewport: sink to the waterline as the dive crossfades in
-    cam.position.y -= 0.58 * sink
+    // portrait phones: a shallower sink with little tip, so the water keeps filling the tall frame instead of
+    // the horizon sliding up and out of the top while the dive fades in over it
+    const phone = mobile && state.size.width < state.size.height
+    cam.position.y -= (phone ? 0.2 : 0.58) * sink
     look.lerpVectors(POSE_A.look, POSE_B.look, e)
     cam.lookAt(look)
     cam.rotateY(yawLeft.current * (1 - e))
-    cam.rotateX(pitchUp.current - 0.32 * sink) // tip down so the near waves fill the frame
+    cam.rotateX(pitchUp.current - (phone ? 0.06 : 0.32) * sink) // tip down so the near waves fill the frame
     cam.updateMatrixWorld()
 
     // where the sun sits on screen (follows it as the camera dives)

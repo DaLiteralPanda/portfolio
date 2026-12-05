@@ -98,13 +98,14 @@ a:focus-visible, button:focus-visible { outline: 1px solid var(--fg); outline-of
   letter-spacing: -0.06em;
   color: #fff;
   mix-blend-mode: difference;
-  opacity: calc(1 - var(--p) * 0.9);
+  opacity: var(--name-o, calc(1 - var(--p) * 0.9)); /* phones set --name-o: a full fade as the beach goes under */
   pointer-events: none;
   user-select: none;
 }
 .hero__scroll {
   position: absolute; z-index: 2; right: var(--pad); bottom: var(--pad);
   font-size: var(--small); color: var(--mute); transition: color .2s;
+  opacity: var(--name-o, 1);
 }
 .hero__scroll:hover { color: var(--fg); }
 
@@ -252,7 +253,10 @@ main, .footer { position: relative; z-index: 1; }
 .footer--dive { margin-top: auto; padding-top: 24px; }
 .footer--dive .footer__base { background: rgba(0, 0, 0, 0.7); pointer-events: auto; }
 @media (max-width: 760px) {
-  .section--dive { padding-top: 100svh; }
+  /* phones: a shorter pin (50svh), with the dive fading in over its second half while the beach sinks */
+  .hero--tall { height: 150svh; }
+  .main--dive { margin-top: -125svh; }
+  .section--dive { padding-top: 125svh; } /* the projects heading enters once the dive is in */
   .dive__panel { padding: 8svh 0; }
   .dive__box, .section--dive .section__head { max-width: none; }
   .project--split { display: block; }

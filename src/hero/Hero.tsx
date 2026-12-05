@@ -67,7 +67,13 @@ export default function Hero() {
       const p = Math.min(1, Math.max(0, -r.top / range))
       heroScroll.progress = tall ? p : 0
       el.style.setProperty('--p', String(heroScroll.progress))
+      // phones: the name and "Scroll" fade out fully and early, as the beach starts to go under
+      if (tall && phone.matches) {
+        const t = Math.min(1, Math.max(0, (heroScroll.progress - 0.3) / 0.35))
+        el.style.setProperty('--name-o', String(1 - t * t * (3 - 2 * t)))
+      } else el.style.removeProperty('--name-o')
     }
+    const phone = window.matchMedia('(max-width: 760px)')
     on()
     window.addEventListener('scroll', on, { passive: true })
     window.addEventListener('resize', on)
