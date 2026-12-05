@@ -53,8 +53,8 @@ export default function Dive({ children }: { children: ReactNode }) {
       }
       const p = Math.min(1, Math.max(0, (window.scrollY - top) / range))
       dive.progress = p
-      // the stage pins over the still-pinned hero; crossfade in over the first 15% of a viewport (25% on phones, overlapping the sink)
-      const fade = Math.min(1, Math.max(0, (window.scrollY - top) / ((narrow ? 0.25 : 0.15) * window.innerHeight)))
+      // the stage pins over the still-pinned hero; crossfade in over the first 15% of a viewport
+      const fade = Math.min(1, Math.max(0, (window.scrollY - top) / (0.15 * window.innerHeight)))
       dive.pre = fade
       if (stageRef.current) stageRef.current.style.opacity = String(fade)
       if (depthRef.current) depthRef.current.textContent = `${Math.round(p * DEPTH * 0.5)} m`

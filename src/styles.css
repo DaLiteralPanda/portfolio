@@ -58,7 +58,7 @@ a:focus-visible, button:focus-visible { outline: 1px solid var(--fg); outline-of
   height: 100svh; min-height: 560px;
   overflow: hidden;
 }
-.hero__stage { position: absolute; inset: 0; z-index: 0; }
+.hero__stage { position: absolute; inset: 0; z-index: 0; opacity: var(--stage-o, 1); } /* phones fade it once under water */
 .hero__stage canvas { display: block; opacity: 0; transition: opacity 0.35s ease; }
 .hero__stage .is-ready canvas, .hero__stage canvas.is-ready { opacity: 1; }
 .hero__fallback {
@@ -253,10 +253,10 @@ main, .footer { position: relative; z-index: 1; }
 .footer--dive { margin-top: auto; padding-top: 24px; }
 .footer--dive .footer__base { background: rgba(0, 0, 0, 0.7); pointer-events: auto; }
 @media (max-width: 760px) {
-  /* phones: a shorter pin (50svh), with the dive fading in over its second half while the beach sinks */
+  /* phones: a shorter pin (50svh); the dive fades in from 46svh, once the sinking camera is under the surface */
   .hero--tall { height: 150svh; }
-  .main--dive { margin-top: -125svh; }
-  .section--dive { padding-top: 125svh; } /* the projects heading enters once the dive is in */
+  .main--dive { margin-top: -104svh; }
+  .section--dive { padding-top: 117svh; } /* the projects heading enters once the dive is in */
   .dive__panel { padding: 8svh 0; }
   .dive__box, .section--dive .section__head { max-width: none; }
   .project--split { display: block; }
