@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { LINKS } from '../content'
 import { hasWebGL, useReducedMotion } from '../lib/hooks'
-import { heroScroll, pointer } from '../lib/pointer'
+import { HANDOFF_EASE, heroScroll, pointer } from '../lib/pointer'
 import CanvasBoundary from './CanvasBoundary'
 import BottleLabel from './BottleLabel'
 import { bottleHit } from './bottle'
@@ -62,12 +62,15 @@ export default function Hero() {
   // Scroll progress through the hero (drives the camera dive).
   useEffect(() => {
     const el = ref.current!
-    const on = () => {
-      const r = el.getBoundingClientRect()
-      const range = Math.max(1, r.height - window.innerHeight)
-      const p = Math.min(1, Math.max(0, -r.top / range))
-      heroScroll.progress = tall ? p : 0
-      el.style.setProperty('--p', String(heroScroll.progress))
+    // On phones a quick flick crosses the whole handoff in a frame or two, so the progress eases toward the scroll
+    // position over a few hundred ms instead of jumping (matched by the dive's crossfade in Dive.tsx).
+    let target = 0
+    let cur = -1
+    let raf = 0
+    let last = 0
+    const apply = () => {
+      heroScroll.progress = cur
+      el.style.setProperty('--p', String(cur))
       // phones: the name and "Scroll" fade out fully and early, as the beach starts to go under
       if (tall && phone.matches) {
         const t = Math.min(1, Math.max(0, (heroScroll.progress - 0.3) / 0.35))
@@ -81,11 +84,35 @@ export default function Hero() {
         el.style.removeProperty('--stage-o')
       }
     }
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000)
+      last = now
+      cur += (target - cur) * (1 - Math.exp(-dt * HANDOFF_EASE))
+      if (Math.abs(target - cur) < 0.0005) cur = target
+      apply()
+      raf = cur === target ? 0 : requestAnimationFrame(tick)
+    }
+    const on = () => {
+      const r = el.getBoundingClientRect()
+      const range = Math.max(1, r.height - window.innerHeight)
+      target = tall ? Math.min(1, Math.max(0, -r.top / range)) : 0
+      if (cur < 0 || !(tall && phone.matches)) {
+        // first measure, and desktop: follow the scroll directly
+        cancelAnimationFrame(raf)
+        raf = 0
+        cur = target
+        apply()
+      } else if (!raf) {
+        last = performance.now()
+        raf = requestAnimationFrame(tick)
+      }
+    }
     const phone = window.matchMedia('(max-width: 760px)')
     on()
     window.addEventListener('scroll', on, { passive: true })
     window.addEventListener('resize', on)
     return () => {
+      cancelAnimationFrame(raf)
       window.removeEventListener('scroll', on)
       window.removeEventListener('resize', on)
     }

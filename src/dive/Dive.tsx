@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useMedia } from '../lib/hooks'
+import { HANDOFF_EASE } from '../lib/pointer'
 import CanvasBoundary from '../hero/CanvasBoundary'
 import { DEPTH, dive } from './state'
 
@@ -56,10 +57,35 @@ export default function Dive({ children }: { children: ReactNode }) {
       dive.progress = p
       // the stage pins over the still-pinned hero; crossfade in over the first 15% of a viewport
       // (phones: a quicker 7%, so the dive is fully in before the beach fades out behind it)
-      const fade = Math.min(1, Math.max(0, (window.scrollY - top) / ((narrow ? 0.07 : 0.15) * window.innerHeight)))
-      dive.pre = fade
-      if (stageRef.current) stageRef.current.style.opacity = String(fade)
+      fadeTarget = Math.min(1, Math.max(0, (window.scrollY - top) / ((narrow ? 0.07 : 0.15) * window.innerHeight)))
+      if (!narrow || fadeCur < 0) {
+        cancelAnimationFrame(raf)
+        raf = 0
+        fadeCur = fadeTarget
+        setFade()
+      } else if (!raf) {
+        // phones: ease toward the scroll position, in step with the hero (Hero.tsx), so a quick flick still
+        // plays the crossfade instead of cutting
+        last = performance.now()
+        raf = requestAnimationFrame(tick)
+      }
       if (depthRef.current) depthRef.current.textContent = `${Math.round(p * DEPTH * 0.5)} m`
+    }
+    let fadeTarget = 0
+    let fadeCur = -1
+    let raf = 0
+    let last = 0
+    const setFade = () => {
+      dive.pre = fadeCur
+      if (stageRef.current) stageRef.current.style.opacity = String(fadeCur)
+    }
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000)
+      last = now
+      fadeCur += (fadeTarget - fadeCur) * (1 - Math.exp(-dt * HANDOFF_EASE))
+      if (Math.abs(fadeTarget - fadeCur) < 0.0005) fadeCur = fadeTarget
+      setFade()
+      raf = fadeCur === fadeTarget ? 0 : requestAnimationFrame(tick)
     }
     const ro = new ResizeObserver(measure)
     ro.observe(el)
@@ -67,6 +93,7 @@ export default function Dive({ children }: { children: ReactNode }) {
     window.addEventListener('scroll', on, { passive: true })
     window.addEventListener('resize', measure)
     return () => {
+      cancelAnimationFrame(raf)
       ro.disconnect()
       window.removeEventListener('scroll', on)
       window.removeEventListener('resize', measure)
