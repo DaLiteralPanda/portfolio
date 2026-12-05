@@ -252,7 +252,7 @@ main, .footer { position: relative; z-index: 1; }
   .project--split { display: block; }
   .project__side { margin-top: 28px; }
   .dive__box { background: rgba(0, 0, 0, 0.72); box-shadow: 0 0 32px 24px rgba(0, 0, 0, 0.72); }
-  .section--dive.dive__box { max-width: none; margin-left: 0; }
+  .section--dive.dive__box { max-width: none; margin-left: 0; padding: 0 var(--pad); } /* same gutter as the nav and project panels */
 }
 
 /* ---------- responsive ---------- */
