@@ -23,7 +23,7 @@ function legacyCopy(text: string) {
 
 /**
  * "Email" link. It still opens the mail app via mailto:, but many laptops have none set up, so the click also copies
- * the address and shows it in a small notice under the nav. That way every click visibly does something.
+ * the address and shows it in a small notice at the bottom center. That way every click visibly does something.
  */
 export default function EmailLink() {
   const [shown, setShown] = useState(0) // bumps on each click, so a repeat click restarts the notice
