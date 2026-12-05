@@ -2,6 +2,7 @@ export const NAME = 'Rishit Bhansali'
 export const LINKS = {
   github: 'https://github.com/DaLiteralPanda',
   linkedin: 'https://www.linkedin.com/in/rishit-bhansali',
+  email: 'rishit.bhansali2024@vitstudent.ac.in',
 }
 
 // Each project's code: a GitHub repo ("code ↗") or a Colab notebook ("notebook ↗"). Empty hides the link.

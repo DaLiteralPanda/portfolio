@@ -127,6 +127,7 @@ export default function Hero() {
         <span className="topbar__spacer" />
         <a className="link" href={LINKS.github} target="_blank" rel="noreferrer">GitHub</a>
         <a className="link" href={LINKS.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+        <a className="link" href={`mailto:${LINKS.email}`}>Email</a>
         <a className="link" href={RESUME_URL} download>Resume</a>
       </nav>
     <header ref={ref} className={`hero${tall ? ' hero--tall' : ''}`}>

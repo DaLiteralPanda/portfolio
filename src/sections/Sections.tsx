@@ -153,6 +153,7 @@ export function Footer({ dive = false }: { dive?: boolean }) {
         <nav className="footer__links" aria-label="Elsewhere">
           <a className="link" href={LINKS.github} target="_blank" rel="noreferrer">GitHub</a>
           <a className="link" href={LINKS.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+          <a className="link" href={`mailto:${LINKS.email}`}>Email</a>
         </nav>
         <span>© {new Date().getFullYear()}</span>
       </div>

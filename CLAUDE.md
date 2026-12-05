@@ -19,7 +19,7 @@ A single-page portfolio. A dot-cloud beach hero dives into an underwater scroll 
   - `BeachProps.tsx`, `beach.ts`: the umbrella, the mat, and their placement per aspect ratio.
   - `bottle.ts`, `BottleLabel.tsx`: the message-in-a-bottle. It runs a CPU physics sim (wave push and backwash, friction, rolling back down when stranded, a sand trail). The DOM "resume ↓" label is projected onto it every frame.
   - `ResumeDownload.tsx`: `RESUME_URL` / `downloadResume`. The file is `public/resume.pdf`.
-  - `Hero.tsx`: the top nav (Projects, Skills, GitHub, LinkedIn, Resume) and the scroll handoff into the dive. The nav is pinned for the whole page, with solid black behind the links fading out below, so text scrolling under it never collides with them.
+  - `Hero.tsx`: the top nav (Projects, Skills, GitHub, LinkedIn, Email, Resume) and the scroll handoff into the dive. The nav is pinned for the whole page, with solid black behind the links fading out below, so text scrolling under it never collides with them.
 - `src/dive/*`: the underwater scene.
   - `Dive.tsx`: a pinned stage that crossfades in over the hero.
   - `DiveCanvas.tsx`, `build.ts`: the surface seen from below, particulate, and the reef seabed.
@@ -31,7 +31,7 @@ A single-page portfolio. A dot-cloud beach hero dives into an underwater scroll 
 - `src/lib/*`: shared hooks, the pointer, `AdaptiveDpr`, and GLSL helpers.
 
 ## Hard rules (from Rishit)
-- No education details (college, degree, CGPA, schools) and no phone or location on the page. Use GitHub, LinkedIn and the resume PDF only.
+- No education details (college, degree, CGPA, schools) and no phone or location on the page. Contact is GitHub, LinkedIn, email and the resume PDF only. The email is Rishit's VIT student address, his own choice even though the domain shows the college (`LINKS.email` in `src/content.ts`).
 - Copy stays plain and factual: no taglines. "Panda" is not a motif.
 - Hover effects are banned. The only exception is the pointer cursor over the bottle. Clicks must visibly do something, and a click on the water dents it rather than raising a peak.
 - No white flashes or "cut to negative" effects, ever.

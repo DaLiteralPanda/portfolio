@@ -282,6 +282,9 @@ main, .footer { position: relative; z-index: 1; }
   .topbar a[href="#skills"] { display: none; }
   body { font-size: 16px; }
 }
+@media (max-width: 360px) {
+  .topbar { gap: 12px; } /* keeps all five links inside the side padding on the narrowest phones */
+}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
