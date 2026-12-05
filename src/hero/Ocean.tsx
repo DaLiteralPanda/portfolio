@@ -331,6 +331,8 @@ void main(){
 `
 
 // cameras: a low, cinematic view along the shoreline; the scroll dive skims the water
+/** How far a portrait phone turns right (rad), toward the umbrella. */
+const PHONE_YAW = 0.12
 const POSE_A = { pos: new THREE.Vector3(-9, 1.9, 3.4), look: new THREE.Vector3(10, -0.45, 0.6) }
 const POSE_B = { pos: new THREE.Vector3(-4, 0.6, 0.6), look: new THREE.Vector3(14, 0.1, -1.5) }
 
@@ -508,10 +510,13 @@ export default function Ocean({ still = false }: { still?: boolean }) {
     // (capped at the 4:3 amount: portrait screens keep the 4:3 composition at the bottom, with more sky above)
     const narrow = Math.min(0.45, Math.max(0, 16 / 9 - aspect))
     const keepH = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(18)) * Math.max(1, 16 / 9 / aspect) * (1 + 0.5 * narrow))
-    cam.fov = mobile ? 52 : THREE.MathUtils.radToDeg(keepH)
+    // phones in portrait: wide enough across (±16.5°) and turned a little right, so the sun, bottle, mat and
+    // umbrella all fit side by side; the extra height goes to sky and near water
+    const phoneFov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(16.5)) / Math.min(1, aspect))
+    cam.fov = mobile ? Math.max(52, THREE.MathUtils.radToDeg(phoneFov)) : THREE.MathUtils.radToDeg(keepH)
     // the 16:9 frame's bottom edge stays put; any extra height on narrower screens is added as sky
     pitchUp.current = mobile ? 0 : (keepH - THREE.MathUtils.degToRad(36)) / 2 + 0.1 * narrow
-    yawLeft.current = mobile ? 0 : 0.42 * narrow
+    yawLeft.current = mobile ? -PHONE_YAW * Math.min(1, Math.max(0, (1 - aspect) / 0.4)) : 0.42 * narrow
     cam.near = 0.1
     cam.far = 80
     cam.position.copy(POSE_A.pos)

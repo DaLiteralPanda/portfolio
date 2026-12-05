@@ -5,7 +5,7 @@ import { devExpose } from '../lib/devExpose'
 import { heroScroll, pointer } from '../lib/pointer'
 import { downloadResume } from './ResumeDownload'
 import { CANOPY_H, CANOPY_SCALE, PROP_SCALE, UMBRELLA, bottleSpot, sandHeight } from './beach'
-import { BottleSim, buildBottle, heroClock } from './bottle'
+import { BottleSim, bottleHit, buildBottle, heroClock } from './bottle'
 import { bottleLabel } from './BottleLabel'
 import { DotBuilder, shadeLambert } from './dots'
 
@@ -241,29 +241,57 @@ export default function BeachProps({ still = false }: { still?: boolean }) {
   )
 
   const ray = useMemo(() => new THREE.Raycaster(), [])
+  const getState = useThree((s) => s.get)
   const ndc = useMemo(() => new THREE.Vector2(), [])
   const hitSphere = useMemo(() => new THREE.Sphere(UMBRELLA.clone().setY(UMBRELLA.y + APEX * 1.1), 1.2 * CANOPY_SCALE), [])
   const bottleSphere = useMemo(() => new THREE.Sphere(bottle.center.clone(), bottle.radius), [bottle])
   const st = useRef({ time: still ? 14 : 0, intro: still ? 1 : 0, jig: -1, presses: pointer.presses, hover: false, settled: false })
   const labelV = useMemo(() => new THREE.Vector3(), [])
   const labelP = useRef<THREE.Vector3 | null>(null) // smoothed anchor, so the label doesn't jitter (kept across rebuilds)
-  /** Is the pointer over the bottle? (ray against its bounding sphere) */
+  /**
+   * Is this client point over the bottle? Tested in screen space: the projected bounding sphere, but never
+   * smaller than a 44px finger target, so a tap on a phone (where the bottle is tiny) lands.
+   */
+  const bottleV = useMemo(() => new THREE.Vector3(), [])
+  const bottleEdge = useMemo(() => new THREE.Vector3(), [])
+  const camRight = useMemo(() => new THREE.Vector3(), [])
+  const hitAt = (cam: THREE.Camera, el: HTMLElement, cx: number, cy: number) => {
+    const r = el.getBoundingClientRect()
+    if (r.width < 1) return false
+    bottleV.copy(bottleSphere.center).project(cam)
+    if (bottleV.z > 1) return false
+    camRight.setFromMatrixColumn(cam.matrixWorld, 0)
+    bottleEdge.copy(bottleSphere.center).addScaledVector(camRight, bottleSphere.radius).project(cam)
+    const px = ((bottleV.x + 1) / 2) * r.width + r.left
+    const py = ((1 - bottleV.y) / 2) * r.height + r.top
+    const rad = Math.max(22, (Math.abs(bottleEdge.x - bottleV.x) / 2) * r.width)
+    return Math.hypot(cx - px, cy - py) <= rad
+  }
+  const lastClient = useRef({ x: -1e4, y: -1e4 })
   const overBottle = (cam: THREE.Camera) => {
     if (!pointer.inside) return false
-    ndc.set(pointer.x, pointer.y)
-    ray.setFromCamera(ndc, cam)
-    return ray.ray.intersectsSphere(bottleSphere)
+    return hitAt(cam, getState().gl.domElement, lastClient.current.x, lastClient.current.y)
   }
   // leave no pointer cursor behind
   useEffect(() => () => void (document.body.style.cursor = ''), [])
   // click on the bottle: a hop, and the resume downloads. Done in the click handler itself (a user gesture),
   // not the render loop, so the browser lets the download through.
-  const getState = useThree((s) => s.get)
+  useEffect(() => {
+    const move = (e: PointerEvent) => void (lastClient.current = { x: e.clientX, y: e.clientY })
+    window.addEventListener('pointermove', move, { passive: true })
+    window.addEventListener('pointerdown', move, { capture: true })
+    bottleHit.test = (x, y) => st.current.settled && hitAt(getState().camera, getState().gl.domElement, x, y)
+    return () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerdown', move, { capture: true })
+      bottleHit.test = () => false
+    }
+  })
   useEffect(() => {
     const click = (e: MouseEvent) => {
       if (e.button !== 0 || !st.current.settled) return
       if ((e.target as Element | null)?.closest?.('a, button')) return
-      if (!overBottle(getState().camera)) return
+      if (!hitAt(getState().camera, getState().gl.domElement, e.clientX, e.clientY)) return
       if (!still) sim.hop()
       downloadResume()
     }

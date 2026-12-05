@@ -161,6 +161,12 @@ const hash = (n: number) => {
 /** The hero's shared clock (seconds), advanced by Ocean, so the bottle, its trail and the swash agree. */
 export const heroClock = { t: 0 }
 
+/**
+ * Hit test for the bottle in client pixels, set by BeachProps each frame. Hero's pointerdown asks it first so a
+ * press (or tap) on the bottle never dents the water underneath.
+ */
+export const bottleHit = { test: (_x: number, _y: number) => false }
+
 /** The track the bottle leaves in the sand: a ring buffer of path points (read by the sand shader, which
  * thins the sand in the channel) and the ridge-dot layer (BottleTrack in BeachProps). */
 export const TRAIL_N = 48

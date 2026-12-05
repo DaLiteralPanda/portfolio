@@ -4,6 +4,7 @@ import { hasWebGL, useReducedMotion } from '../lib/hooks'
 import { heroScroll, pointer } from '../lib/pointer'
 import CanvasBoundary from './CanvasBoundary'
 import BottleLabel from './BottleLabel'
+import { bottleHit } from './bottle'
 import { RESUME_URL } from './ResumeDownload'
 
 const HeroCanvas = lazy(() => import('./HeroCanvas'))
@@ -28,7 +29,8 @@ export default function Hero() {
     }
     const down = (e: PointerEvent) => {
       move(e)
-      if (pointer.inside) {
+      // a press on the bottle is its own click (resume download), not a dent in the water under it
+      if (pointer.inside && !bottleHit.test(e.clientX, e.clientY)) {
         pointer.down = true
         pointer.presses++
       }
