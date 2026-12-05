@@ -72,9 +72,9 @@ export default function Hero() {
       if (tall && phone.matches) {
         const t = Math.min(1, Math.max(0, (heroScroll.progress - 0.3) / 0.35))
         el.style.setProperty('--name-o', String(1 - t * t * (3 - 2 * t)))
-        // once the sinking camera is under the surface (~0.87), the beach above fades away as the dive fades in,
-        // so no dive particulate is ever seen over the above-water scene
-        const u = Math.min(1, Math.max(0, (heroScroll.progress - 0.87) / 0.13))
+        // the dive fades in over the beach once the camera is under the surface (~0.87); the beach only fades out
+        // at the very end, behind the fully-in dive, so there is never a blank screen between them
+        const u = Math.min(1, Math.max(0, (heroScroll.progress - 0.97) / 0.03))
         el.style.setProperty('--stage-o', String(1 - u * u * (3 - 2 * u)))
       } else {
         el.style.removeProperty('--name-o')

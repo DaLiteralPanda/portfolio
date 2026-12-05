@@ -563,10 +563,10 @@ export default function Ocean({ still = false }: { still?: boolean }) {
     const e = pr * pr * (3 - 2 * pr)
     const cam = state.camera
     cam.position.lerpVectors(POSE_A.pos, POSE_B.pos, e)
-    const sink = THREE.MathUtils.smoothstep(pr, 0.5, 0.97) // last half-viewport: sink to the waterline as the dive crossfades in
     // portrait phones: little tip (so the horizon doesn't slide out of the tall frame), but a deeper drop that
-    // takes the camera through the surface near the end; the dive stage only fades in after it is under
+    // takes the camera through the surface by 0.86, where the dive stage starts fading in over it
     const phone = mobile && state.size.width < state.size.height
+    const sink = THREE.MathUtils.smoothstep(pr, 0.5, phone ? 0.86 : 0.97) // sink to the waterline as the dive crossfades in
     cam.position.y -= (phone ? 0.75 : 0.58) * sink
     look.lerpVectors(POSE_A.look, POSE_B.look, e)
     cam.lookAt(look)
