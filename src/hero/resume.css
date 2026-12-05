@@ -1,6 +1,7 @@
 /* the label beside the message in a bottle (BottleLabel.tsx): its anchor point is the bottle's centre,
    written each frame by the render loop; the span sits up and to the right of it */
 .bottle-label {
+  -webkit-tap-highlight-color: transparent;
   position: absolute; left: 0; top: 0; z-index: 2;
   width: 0; height: 0;
   color: var(--fg); text-decoration: none;

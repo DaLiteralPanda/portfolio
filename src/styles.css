@@ -48,6 +48,7 @@ a:focus-visible, button:focus-visible { outline: 1px solid var(--fg); outline-of
 }
 .hero--tall { height: 172svh; } /* pinned for 72svh: sink, then the dive crossfades in */
 .hero__sticky {
+  -webkit-tap-highlight-color: transparent; /* no browser overlay on taps */
   position: sticky; top: 0;
   height: 100svh; min-height: 560px;
   overflow: hidden;
